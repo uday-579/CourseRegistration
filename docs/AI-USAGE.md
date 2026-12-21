@@ -1,0 +1,1 @@
+| Step | Prompt (file) | AI response summary | Decision (Accepted/Edited/Rejected) | Reason | Files affected | Verification (what I ran) |
