@@ -1,3 +1,4 @@
+using CourseRegistration.Api.Endpoints;
 using CourseRegistration.Api.Repositories;
 using CourseRegistration.Api.Services;
 
@@ -12,9 +13,13 @@ builder.Services.AddSingleton<ICourseRepository>(sp => sp.GetRequiredService<InM
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ICourseEnrollmentService, CourseEnrollmentService>();
 
+builder.Services.AddOpenApi(); // minimal OpenAPI document only
+
 var app = builder.Build();
 
-// Endpoints are mapped here in a later step.
+if (app.Environment.IsDevelopment()) app.MapOpenApi(); // served at /openapi/v1.json
+
+app.MapCourseOfferingEndpoints();
 
 app.Run();
 

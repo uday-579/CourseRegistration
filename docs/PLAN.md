@@ -1,5 +1,9 @@
 # Implementation Plan - Course Waitlist
 
+> **Superseded in part by Prompt 6 routes.**
+> - `POST /enrollments` and `DELETE /enrollments/{learnerId}` are replaced by `POST /api/course-offerings/{offeringId}/enrollments` and `POST /api/course-offerings/{offeringId}/drops`. Reason: the Prompt 6 contract takes precedence.
+> - `GET /course` is replaced by `GET /api/course-offerings/{offeringId}/enrollments` and `GET /api/course-offerings/{offeringId}/waitlist`. Reason: the Prompt 6 contract takes precedence.
+
 Source of truth: `assessment/REQUIREMENTS.md`, the assessment PDF, and `AGENTS.md`.
 No starter project exists, so the `AGENTS.md` defaults apply: .NET 10, ASP.NET Core Minimal API, in-memory storage, xUnit.
 No `RUBRIC.md` exists in the repo; none is assumed.
