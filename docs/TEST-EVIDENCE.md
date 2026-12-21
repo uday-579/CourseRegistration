@@ -43,3 +43,85 @@ Result: all 10 runs reported **Passed 4, Failed 0, Skipped 0, Total 4** (duratio
 ### Note on one concurrency test
 
 With the lock removed (M1), `Simultaneous_duplicate_requests_from_one_learner_create_exactly_one_record` **still passed** (it was the 1 test that passed in that run). It is therefore not a lock detector on its own; the other three concurrency tests are the ones that caught the missing lock.
+
+---
+
+## Run 9 (after Prompt 9, intermediate)
+
+- **Date/time:** run sequence started 2026-12-21 23:33:20 +0530. The 50-run loop ran 23:34:16 to 23:36:41 (+0530).
+- **.NET SDK:** `dotnet --version` -> `10.0.404`
+- **Working directory:** repository root (`C:\Github\CourseRegistration`)
+- **Scope:** verification only. No production code or tests were changed. Before the run, `git status --short` was empty and `git diff --quiet HEAD -- src tests` confirmed `src/` and `tests/` were identical to the last commit.
+- **Review input:** the only finding in the Prompt 8 independent review is CR-1 (submission documentation incomplete). It is accepted and deferred, so no fix was made in this step.
+
+### Clean, restore, build, test
+
+Commands, in order:
+
+```
+dotnet clean CourseRegistration.slnx
+dotnet restore CourseRegistration.slnx
+dotnet build CourseRegistration.slnx --no-restore
+dotnet test CourseRegistration.slnx --no-build
+```
+
+Results:
+
+- Clean: succeeded, 0 warnings, 0 errors.
+- Restore: restored both projects (`CourseRegistration.Api`, `CourseRegistration.Tests`).
+- Build: succeeded, 0 warnings, 0 errors.
+- Tests: **Passed 179, Failed 0, Skipped 0, Total 179** (duration 2 s).
+
+### Concurrency tests (7 tests selected by `FullyQualifiedName~Concurren`)
+
+```
+dotnet test CourseRegistration.slnx --no-build --filter "FullyQualifiedName~Concurren"
+```
+
+Baseline: **Passed 7, Failed 0, Skipped 0, Total 7**. The seven tests are:
+
+- `CourseEnrollmentServiceTests.ConcurrentEnrolls_NeverExceedCapacity_NoDuplicates_UniqueSequences`
+- `CourseEnrollmentServiceTests.ConcurrentDrops_PromoteExactlyOnePerSeat`
+- `ConcurrencyRequirementsTests.One_seat_and_many_simultaneous_eligible_enrolls_enroll_exactly_one_and_waitlist_the_rest_once`
+- `ConcurrencyRequirementsTests.Simultaneous_duplicate_requests_from_one_learner_create_exactly_one_record`
+- `ConcurrencyRequirementsTests.Simultaneous_duplicate_drops_succeed_once_and_promote_exactly_one_learner`
+- `ConcurrencyRequirementsTests.Parallel_drops_and_enrolls_keep_every_invariant_and_preserve_fifo`
+- `CourseOfferingEndpointTests.ConcurrentHttpEnrolls_NeverExceedCapacity`
+
+### Lock-removal proof
+
+Temporary change to `src/CourseRegistration.Api/Services/CourseEnrollmentService.cs`: every `lock (_gate)` replaced with `if (true)` (3 occurrences before, 0 during the mutation). A backup copy of the file was taken first.
+
+Lock removed:
+
+```
+dotnet test CourseRegistration.slnx --filter "FullyQualifiedName~Concurren"
+```
+
+Result: **Failed 7, Passed 0, Skipped 0, Total 7.** All seven concurrency tests failed.
+
+Note: in this run `Simultaneous_duplicate_requests_from_one_learner_create_exactly_one_record` also failed. In Run 7 it passed with the lock removed. Its ability to detect a missing lock therefore depends on timing, which is consistent with the Run 7 note that it is not a lock detector on its own.
+
+Lock restored:
+
+- The file was restored from the backup. `lock (_gate)` occurs 3 times again, `diff -q` against the backup reported no difference, and `git diff --quiet HEAD -- <file>` confirmed it is identical to the committed original. The backup was then deleted.
+- `dotnet build CourseRegistration.slnx`: succeeded, 0 warnings, 0 errors.
+- `dotnet test CourseRegistration.slnx --no-build --filter "FullyQualifiedName~Concurren"`: **Passed 7, Failed 0, Skipped 0, Total 7.**
+
+### 50-run stability (concurrency tests)
+
+Command, repeated 50 times in a loop (after the build above):
+
+```
+dotnet test CourseRegistration.slnx --no-build --filter "FullyQualifiedName~Concurren"
+```
+
+Result: all **50 of 50** runs reported **Passed 7, Failed 0, Skipped 0, Total 7**. No flakiness observed.
+
+### Final full run (after restore)
+
+```
+dotnet test CourseRegistration.slnx --no-build
+```
+
+Result: **Passed 179, Failed 0, Skipped 0, Total 179** (duration 1 s). `git status --short` showed no changes to `src/` or `tests/`.
