@@ -1,10 +1,10 @@
 # Prompt 8: Independent Code Review
 
 - Date/time: 2026-12-21 23:16  
-- Tool/model: ChatGPT
+- Tool/model: GitHub Copilot (Fusion standard)
 - Commit: 
 
-> This was a new session in a different tool (GPT) with no earlier context, used as an independent reviewer. Prompts 1–7 and 9 onward were run in Claude.
+> This was a new session in a different tool (GitHub Copilot, Fusion standard) with no earlier context, used as an independent reviewer. Prompts 1–7 and 9 onward were run in Claude.
 
 ## Prompt
 
