@@ -43,12 +43,13 @@ tests/CourseRegistration.Tests/
 | | PrerequisiteNotMet (known learner) | 422 | standard error body |
 | `DELETE /enrollments/{learnerId}` | Dropped | 200 | `droppedLearnerId`, `promotedLearnerId` (or `null`), `message` |
 | | InvalidRequest (blank id) | 400 | standard error body |
-| | NotEnrolled (never enrolled, repeated drop, or waitlisted-only; no state change) | 404 | standard error body |
+| | LearnerNotFound (unknown learner) | 404 | standard error body |
+| | NotEnrolled (known learner who was never registered, already dropped, or is waitlisted-only; no state change) | 404 | standard error body |
 | `GET /course` | read-only snapshot | 200 | capacity, enrolled list, waitlist in order |
 
 Standard error body: `{ "status": "<Outcome>", "message": "<human-readable>" }`. The `status` field is the outcome name, so it is also present on success responses.
 
-TODO: developer decision - for `DELETE` with an unknown learner ID, the plan returns 404 with outcome `NotEnrolled` (same status as `LearnerNotFound`). Confirm whether it should instead use outcome `LearnerNotFound`.
+Developer decision: `DELETE` with an unknown learner ID returns `LearnerNotFound` (404). A known learner who is only waitlisted, never registered, or already dropped keeps `NotEnrolled` (404).
 
 ## Workflows (each runs entirely inside the single lock)
 
@@ -63,8 +64,9 @@ TODO: developer decision - for `DELETE` with an unknown learner ID, the plan ret
 
 **Drop(learnerId)**
 1. Blank id: `InvalidRequest` (400).
-2. Not in the enrolled set: `NotEnrolled` (404), no state change.
-3. Remove from enrolled, run `PromoteOne()`, return 200 with `droppedLearnerId` and `promotedLearnerId` (or `null`).
+2. Learner not in records: `LearnerNotFound` (404), no state change.
+3. Known learner not in the enrolled set (never registered, already dropped, or waitlisted-only): `NotEnrolled` (404), no state change.
+4. Remove from enrolled, run `PromoteOne()`, return 200 with `droppedLearnerId` and `promotedLearnerId` (or `null`).
 
 **Promotion:** re-check eligibility at promotion time. Promote exactly one learner per open seat. Walk the waitlist in `Sequence` order and promote the first eligible entry.
 
@@ -109,3 +111,4 @@ Concurrency tests: parallel enrolls against small capacity (never exceeds capaci
 - In-memory state is lost on restart; the lock does not span processes.
 - `.gitignore` is empty and needs `bin/` and `obj/` before the first build.
 - Seed data is fictional only (e.g. `CS101` prerequisite for `CS201`, capacity 2).
+- Silent promotion on enroll (accepted tradeoff): before enrolling a new learner, Enroll first promotes eligible waitlisted learners into any open seat (the no-queue-jumping rule). Those promotions are a side effect that `EnrollResult` does not report. Decision: keep this behaviour and leave `EnrollResult` unchanged. To be carried into `DESIGN.md` and `LIMITATIONS.md` later.

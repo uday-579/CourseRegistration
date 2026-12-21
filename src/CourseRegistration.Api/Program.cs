@@ -1,4 +1,5 @@
 using CourseRegistration.Api.Repositories;
+using CourseRegistration.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,9 +8,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<InMemoryCourseRepository>(_ => SeedData.CreateSeededRepository());
 builder.Services.AddSingleton<ICourseRepository>(sp => sp.GetRequiredService<InMemoryCourseRepository>());
 
+// The service owns the single lock, so it MUST be a singleton (a per-request lock would not serialize requests).
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<ICourseEnrollmentService, CourseEnrollmentService>();
+
 var app = builder.Build();
 
-// Endpoints and RegistrationService are registered here in later steps.
+// Endpoints are mapped here in a later step.
 
 app.Run();
 
