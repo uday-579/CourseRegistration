@@ -46,7 +46,7 @@ Each item states the current behaviour, why it is a limitation, and a possible i
 
 ### L9. Eligibility depends on a learner data snapshot
 - **Current behaviour:** eligibility is computed from the `CompletedCourseIds` held in the repository, at enrollment and again at promotion. Those records change only through the repository seam (`SetCompletedCourses`), which no endpoint exposes.
-- **Why it is a limitation:** the service never reads a real records system, so a learner's eligibility is only as current as the stored snapshot. Tests change eligibility through the seam to simulate a records update.
+- **Why it is a limitation:** the service never reads a real records system, so a learner's eligibility is only as current as the stored snapshot. Tests change eligibility through the seam to simulate a records update. The test seam is for single-threaded setup and is not called inside the service lock.
 - **Possible improvement:** read completed courses from an authoritative source, with a defined policy for records that change while a learner is queued.
 
 ### L10. A permanently ineligible learner stays queued
