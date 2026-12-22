@@ -1,0 +1,35 @@
+1. Enroll Ava → 201 Enrolled
+curl -X POST "http://localhost:5068/api/course-offerings/offering-cs201/enrollments" -H "Content-Type: application/json" -d '{"learnerId":"learner-ava"}'
+
+2.Enroll Ben → 201 Enrolled (course now full)
+curl -X POST "http://localhost:5068/api/course-offerings/offering-cs201/enrollments" -H "Content-Type: application/json" -d '{"learnerId":"learner-ben"}'
+
+3. Enroll Cara → 202 Waitlisted, position 1
+curl -X POST "http://localhost:5068/api/course-offerings/offering-cs201/enrollments" -H "Content-Type: application/json" -d '{"learnerId":"learner-cara"}'
+
+4. Enroll Eli (no prerequisite) → 422 PrerequisiteNotMet, never waitlisted
+curl -X POST "http://localhost:5068/api/course-offerings/offering-cs201/enrollments" -H "Content-Type: application/json" -d '{"learnerId":"learner-eli"}'
+
+5. Enroll Ava again → 409 AlreadyEnrolled
+curl -X POST "http://localhost:5068/api/course-offerings/offering-cs201/enrollments" -H "Content-Type: application/json" -d '{"learnerId":"learner-ava"}'
+
+6. View the waitlist → 200, Cara at position 1
+curl "http://localhost:5068/api/course-offerings/offering-cs201/waitlist"
+
+7. Drop Ava → 200, promotedLearnerId = learner-cara
+curl -X POST "http://localhost:5068/api/course-offerings/offering-cs201/drops" -H "Content-Type: application/json" -d '{"learnerId":"learner-ava"}'
+
+8. View enrollments → 200, Ben and Cara
+curl "http://localhost:5068/api/course-offerings/offering-cs201/enrollments"
+
+9. Drop Ava again → 404 NotEnrolled
+curl -X POST "http://localhost:5068/api/course-offerings/offering-cs201/drops" -H "Content-Type: application/json" -d '{"learnerId":"learner-ava"}'
+
+10. Unknown learner → 404 LearnerNotFound
+curl -X POST "http://localhost:5068/api/course-offerings/offering-cs201/enrollments" -H "Content-Type: application/json" -d '{"learnerId":"ghost"}'
+
+11. Blank id → 400 InvalidRequest
+curl -X POST "http://localhost:5068/api/course-offerings/offering-cs201/enrollments" -H "Content-Type: application/json" -d '{"learnerId":" "}'
+
+12. OpenAPI document → 200 JSON
+curl "http://localhost:5068/openapi/v1.json"

@@ -59,7 +59,7 @@ Found by Claude while working, recorded in `docs/AI-USAGE.md`:
 
 | Finding | Severity | Source (AI / developer) | Decision | Reason | Fix | Regression Test | Verification |
 |---|---|---|---|---|---|---|---|
-| **CR-1** Submission documentation incomplete: `README.md` placeholder; `docs/DESIGN.md`, `docs/LIMITATIONS.md`, `docs/AI-REVIEW.md` empty | Medium (reviewer's rating) | AI: GitHub Copilot (Fusion standard), Prompt 8 | Accepted, deferred (developer) | Valid, but documentation is scheduled for Prompts 10, 12, 13 and 14. No code findings to fix. | Documentation only, partly done: `docs/DESIGN.md` written (Prompt 10, `108f373`); this file. `README.md` and `docs/LIMITATIONS.md` were still a placeholder and empty when this was written. No code change. | None added. The reviewer suggested a repository-level documentation check or CI verification; not implemented. Developer decision: not adopted. CI is out of scope for this assessment; documentation completeness is checked in the final audit (Prompt 15). | Prompt 9: `dotnet build`/`test` 179 passed, 0 failed, 0 skipped (no code changed). DESIGN.md checked by file checks only (Prompt 10). Completeness of CR-1 not yet verified. |
+| **CR-1** Submission documentation incomplete: `README.md` placeholder; `docs/DESIGN.md`, `docs/LIMITATIONS.md`, `docs/AI-REVIEW.md` empty | Medium (reviewer's rating) | AI: GitHub Copilot (Fusion standard), Prompt 8 | Accepted, deferred (developer) | Valid, but documentation is scheduled for Prompts 10, 12, 13 and 14. No code findings to fix. | Documentation written: docs/DESIGN.md (Prompt 10), docs/AI-REVIEW.md (Prompt 12), docs/TEST-EVIDENCE.md and docs/LIMITATIONS.md (Prompt 13), README.md (Prompt 14). No code change. | None added. The reviewer suggested a repository-level documentation check or CI verification; not implemented. Developer decision: not adopted. CI is out of scope for this assessment; documentation completeness is checked in the final audit (Prompt 15). | Prompt 9: `dotnet build`/`test` 179 passed, 0 failed, 0 skipped (no code changed). DESIGN.md checked by file checks only (Prompt 10). README commands and API examples run in Prompt 14. |
 | **OBS-1** Duplicate-request concurrency test is a weak lock detector | Not rated | AI: Claude (mutation check, Prompt 7; reconfirmed Prompt 9) | Kept the overlapping tests (developer) | Other concurrency tests do detect a missing lock; the weakness is noted rather than hidden. | None. Noted in `docs/TEST-EVIDENCE.md` (Run 7 and Run 9). | None | Run 7: with the lock removed it still passed. Run 9: with the lock removed it failed (7 of 7 concurrency tests failed). Detection is timing-dependent. |
 | **DEV-1** Package version incompatible with net10.0 (NU1202) | Not rated | AI: Claude, found via the restore error (Prompt 2) | Accepted (developer, Prompt 2) | Build and test checked by developer ("Build and test checked by me") | Code change: `Microsoft.AspNetCore.Mvc.Testing` pinned to `10.0.*` | None (build-level issue) | Restore succeeded; build 0 warnings, 0 errors; 1 test passed |
 | **DEV-2** CS1061 in endpoint test file | Not rated | AI: Claude, found by a failed build (Prompt 6) | Accepted (developer, Prompt 6) | Test-file compile error | Code change: added `using Microsoft.AspNetCore.Hosting;` to the test file | None (compile error) | Build succeeded, 0 warnings, 0 errors; 127 passed, 0 failed. A test run made right after the failed build used the old assembly and was not counted. |
@@ -74,6 +74,7 @@ Found by Claude while working, recorded in `docs/AI-USAGE.md`:
 - **CR-1**: the reviewer classified it "Accepted"; the developer accepted it and deferred the fix (`docs/AI-USAGE.md`, Prompt 8 row).
 - **DEV-1, DEV-2, DEV-3**: accepted with their fixes (Prompts 2, 6, 10).
 - **OBS-1**: accepted as a known weakness; no change made.
+- **CR-1 resolved (Prompt 14).**
 
 ## 8. Modified before implementation
 None recorded. The only adjustment to CR-1 was timing (deferred to the documentation prompts). The reviewer's suggested documentation check was not adopted (see the CR-1 row).
@@ -88,7 +89,7 @@ No finding from the independent review was rejected. (A separate rejection, the 
 
 ## 11. Fixes implemented
 - **For the independent review:** no code or test changes. Prompt 9 confirmed `src/` and `tests/` were identical to the last commit (`git diff --quiet HEAD -- src tests`).
-- **Documentation toward CR-1:** `docs/DESIGN.md` (Prompt 10); this file. `README.md` and `docs/LIMITATIONS.md` remain to be written.
+- **Documentation for CR-1:** `docs/DESIGN.md` (Prompt 10); this file (Prompt 12); `docs/TEST-EVIDENCE.md` and `docs/LIMITATIONS.md` (Prompt 13); `README.md` (Prompt 14). CR-1 is resolved in Prompt 14.
 - **Other code changes during development:** the package pin (DEV-1) and the added `using` (DEV-2).
 
 ## 12. Regression tests added
@@ -104,7 +105,7 @@ Executed in Prompt 9 (AI-run by Claude, developer's counts recorded as "179/179 
 The reviewer's own statement that the solution builds with zero warnings and passes 179/179 was reported by the reviewer; it was not run in the review session by this project's tooling. The Prompt 9 runs above confirm the same counts.
 
 ## 14. Remaining risks
-- **Documentation (CR-1) is not complete:** `README.md` was still a TODO placeholder and `docs/LIMITATIONS.md` was empty when this was written, so a reader still cannot discover how to run the project from the README alone. No automated documentation check exists.
+- **Documentation (CR-1) is resolved in Prompt 14.** No automated documentation check exists, so the documents are not checked automatically against the code.
 - **OBS-1:** one duplicate-request concurrency test cannot be relied on to detect a missing lock; the other concurrency tests can.
 - **Unverified statement:** `docs/DESIGN.md` section 19 (repository exceptions surfacing as a 500) comes from code reading and is not covered by a test.
 - **Design limitations** recorded in `docs/DESIGN.md` section 22: in-memory only, single process, one global lock, fixed seed data, no leave-waitlist, no authentication.
